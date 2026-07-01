@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Email Signature — VEED</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green-dark: #0c2a0e;
+    --green-mid: #1a4a1d;
+    --lime: #6eff29;
+    --white: #ffffff;
+    --cream: #f5f0eb;
+    --text: #1a1a1a;
+    --text-muted: #666;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--cream);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 40px;
+    min-height: 100vh;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--green-dark);
+    text-align: center;
+  }
+
+  .instructions {
+    max-width: 640px;
+    background: var(--white);
+    border: 1px solid rgba(0,0,0,0.1);
+    border-radius: 12px;
+    padding: 24px;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .instructions strong { color: var(--text); }
+
+  .instructions ol { padding-left: 1.25rem; margin-top: 8px; }
+  .instructions li { margin-bottom: 4px; }
+
+  /* ── Signature preview wrapper ── */
+  .preview-card {
+    max-width: 640px;
+    width: 100%;
+    background: var(--white);
+    border: 1px solid rgba(0,0,0,0.1);
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+  }
+
+  .preview-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+
+  /* ── THE ACTUAL SIGNATURE (copy everything inside #email-signature) ── */
+  #email-signature {
+    font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 14px;
+    color: #1a1a1a;
+    line-height: 1.5;
+    max-width: 520px;
+  }
+
+  .sig-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+
+  .sig-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--green-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--lime);
+    letter-spacing: -0.5px;
+  }
+
+  .sig-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .sig-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0c2a0e;
+    margin-bottom: 2px;
+  }
+
+  .sig-role {
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 12px;
+  }
+
+  .sig-divider {
+    width: 100%;
+    height: 1px;
+    background: rgba(0,0,0,0.1);
+    margin-bottom: 12px;
+  }
+
+  .sig-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin-bottom: 12px;
+  }
+
+  .sig-links a {
+    font-size: 13px;
+    color: #1a4a1d;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .sig-links a:hover { text-decoration: underline; }
+
+  .sig-logo-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .sig-logo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+
+  .sig-logo-mark {
+    width: 28px;
+    height: 28px;
+    background: var(--green-dark);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sig-logo-mark svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .sig-logo-wordmark {
+    font-size: 16px;
+    font-weight: 800;
+    color: #0c2a0e;
+    letter-spacing: -0.5px;
+  }
+
+  .sig-tagline {
+    font-size: 11px;
+    color: #888;
+    border-left: 2px solid var(--lime);
+    padding-left: 8px;
+    margin-left: 4px;
+    line-height: 1.3;
+  }
+
+  /* ── Copy button ── */
+  .copy-btn {
+    margin-top: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--green-dark);
+    color: var(--lime);
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .copy-btn:hover { background: var(--green-mid); }
+
+  .copy-btn.copied {
+    background: #1a7a3a;
+    color: #fff;
+  }
+
+  /* ── Editable fields ── */
+  .editor-card {
+    max-width: 640px;
+    width: 100%;
+    background: var(--white);
+    border: 1px solid rgba(0,0,0,0.1);
+    border-radius: 16px;
+    padding: 32px;
+  }
+
+  .editor-card h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--green-dark);
+    margin-bottom: 20px;
+  }
+
+  .field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 500px) {
+    .field-grid { grid-template-columns: 1fr; }
+    .sig-inner { flex-direction: column; }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .field label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .field input {
+    border: 1px solid rgba(0,0,0,0.15);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 0.875rem;
+    font-family: inherit;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .field input:focus { border-color: var(--lime); }
+</style>
+</head>
+<body>
+
+<h1>Email Signature — VEED</h1>
+
+<div class="instructions">
+  <strong>How to use your email signature:</strong>
+  <ol>
+    <li>Fill in your details in the editor below — the preview updates live.</li>
+    <li>Click <strong>Copy Signature</strong> to copy the HTML to your clipboard.</li>
+    <li>In Gmail: Settings → See all settings → General → Signature → paste.</li>
+    <li>In Outlook: File → Options → Mail → Signatures → New → paste.</li>
+  </ol>
+</div>
+
+<!-- ── Editor ── -->
+<div class="editor-card">
+  <h2>Your details</h2>
+  <div class="field-grid">
+    <div class="field">
+      <label>Full name</label>
+      <input id="inp-name" type="text" value="Maria Serra" oninput="updateSig()">
+    </div>
+    <div class="field">
+      <label>Job title</label>
+      <input id="inp-role" type="text" value="Marketing Manager" oninput="updateSig()">
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input id="inp-email" type="email" value="mariaserra@veed.io" oninput="updateSig()">
+    </div>
+    <div class="field">
+      <label>Phone (optional)</label>
+      <input id="inp-phone" type="text" value="" placeholder="+1 000 000 0000" oninput="updateSig()">
+    </div>
+    <div class="field">
+      <label>LinkedIn URL (optional)</label>
+      <input id="inp-linkedin" type="url" value="" placeholder="https://linkedin.com/in/…" oninput="updateSig()">
+    </div>
+    <div class="field">
+      <label>Calendar link (optional)</label>
+      <input id="inp-cal" type="url" value="" placeholder="https://cal.com/…" oninput="updateSig()">
+    </div>
+  </div>
+</div>
+
+<!-- ── Preview ── -->
+<div class="preview-card">
+  <div class="preview-label">Live preview</div>
+
+  <div id="email-signature">
+    <div class="sig-inner">
+      <div class="sig-avatar" id="sig-avatar">MS</div>
+      <div class="sig-body">
+        <div class="sig-name" id="sig-name">Maria Serra</div>
+        <div class="sig-role" id="sig-role">Marketing Manager · VEED</div>
+        <div class="sig-divider"></div>
+        <div class="sig-links" id="sig-links">
+          <a href="mailto:mariaserra@veed.io" id="sig-email-link">
+            <svg width="13" height="13" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="2" y="4" width="16" height="12" rx="2" stroke="#1a4a1d" stroke-width="1.8"/>
+              <path d="M2 7l8 5 8-5" stroke="#1a4a1d" stroke-width="1.8"/>
+            </svg>
+            <span id="sig-email-text">mariaserra@veed.io</span>
+          </a>
+        </div>
+        <div class="sig-logo-row">
+          <a href="https://www.veed.io" class="sig-logo" target="_blank" rel="noopener">
+            <div class="sig-logo-mark">
+              <!-- VEED "play" icon -->
+              <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="5,3 17,10 5,17" fill="#6eff29"/>
+              </svg>
+            </div>
+            <span class="sig-logo-wordmark">VEED</span>
+          </a>
+          <span class="sig-tagline">Create &amp; edit videos<br>with AI</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="copy-btn" onclick="copySig(this)">
+    <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <rect x="7" y="7" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M13 7V5a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2" stroke="currentColor" stroke-width="1.8"/>
+    </svg>
+    Copy Signature
+  </button>
+</div>
+
+<script>
+  function initials(name) {
+    return name.trim().split(/\s+/).map(w => w[0] || '').join('').toUpperCase().slice(0,2) || '?';
+  }
+
+  function updateSig() {
+    const name    = document.getElementById('inp-name').value.trim() || 'Your Name';
+    const role    = document.getElementById('inp-role').value.trim() || 'Your Role';
+    const email   = document.getElementById('inp-email').value.trim();
+    const phone   = document.getElementById('inp-phone').value.trim();
+    const linkedin= document.getElementById('inp-linkedin').value.trim();
+    const cal     = document.getElementById('inp-cal').value.trim();
+
+    document.getElementById('sig-avatar').textContent = initials(name);
+    document.getElementById('sig-name').textContent   = name;
+    document.getElementById('sig-role').textContent   = role + ' · VEED';
+
+    // Rebuild links
+    const linksEl = document.getElementById('sig-links');
+    linksEl.innerHTML = '';
+
+    if (email) {
+      linksEl.innerHTML += `
+        <a href="mailto:${email}">
+          <svg width="13" height="13" viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="12" rx="2" stroke="#1a4a1d" stroke-width="1.8"/><path d="M2 7l8 5 8-5" stroke="#1a4a1d" stroke-width="1.8"/></svg>
+          ${email}
+        </a>`;
+    }
+    if (phone) {
+      linksEl.innerHTML += `
+        <a href="tel:${phone.replace(/\s/g,'')}">
+          <svg width="13" height="13" viewBox="0 0 20 20" fill="none"><path d="M4 3h4l1.5 4-2 1.5a11 11 0 004 4L13 10.5l4 1.5v4a2 2 0 01-2 2C6.5 18 2 13.5 2 5a2 2 0 012-2z" stroke="#1a4a1d" stroke-width="1.8"/></svg>
+          ${phone}
+        </a>`;
+    }
+    if (linkedin) {
+      linksEl.innerHTML += `
+        <a href="${linkedin}" target="_blank" rel="noopener">
+          <svg width="13" height="13" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="16" height="16" rx="3" stroke="#1a4a1d" stroke-width="1.8"/><path d="M6 9v5M6 7v.5M10 14v-3a2 2 0 014 0v3M10 9v5" stroke="#1a4a1d" stroke-width="1.8"/></svg>
+          LinkedIn
+        </a>`;
+    }
+    if (cal) {
+      linksEl.innerHTML += `
+        <a href="${cal}" target="_blank" rel="noopener">
+          <svg width="13" height="13" viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="14" rx="2" stroke="#1a4a1d" stroke-width="1.8"/><path d="M2 8h16M7 2v4M13 2v4" stroke="#1a4a1d" stroke-width="1.8"/></svg>
+          Book a call
+        </a>`;
+    }
+  }
+
+  function copySig(btn) {
+    const sig = document.getElementById('email-signature');
+
+    // Build a standalone HTML string (inline styles for email client compat)
+    const name    = document.getElementById('inp-name').value.trim() || 'Your Name';
+    const role    = document.getElementById('inp-role').value.trim() || 'Your Role';
+    const email   = document.getElementById('inp-email').value.trim();
+    const phone   = document.getElementById('inp-phone').value.trim();
+    const linkedin= document.getElementById('inp-linkedin').value.trim();
+    const cal     = document.getElementById('inp-cal').value.trim();
+
+    const iconEmail = `<svg width="13" height="13" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="4" width="16" height="12" rx="2" stroke="#1a4a1d" stroke-width="1.8"/><path d="M2 7l8 5 8-5" stroke="#1a4a1d" stroke-width="1.8"/></svg>`;
+    const iconPhone = `<svg width="13" height="13" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 3h4l1.5 4-2 1.5a11 11 0 004 4L13 10.5l4 1.5v4a2 2 0 01-2 2C6.5 18 2 13.5 2 5a2 2 0 012-2z" stroke="#1a4a1d" stroke-width="1.8"/></svg>`;
+    const iconLI    = `<svg width="13" height="13" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="16" height="16" rx="3" stroke="#1a4a1d" stroke-width="1.8"/><path d="M6 9v5M6 7v.5M10 14v-3a2 2 0 014 0v3M10 9v5" stroke="#1a4a1d" stroke-width="1.8"/></svg>`;
+    const iconCal   = `<svg width="13" height="13" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="4" width="16" height="14" rx="2" stroke="#1a4a1d" stroke-width="1.8"/><path d="M2 8h16M7 2v4M13 2v4" stroke="#1a4a1d" stroke-width="1.8"/></svg>`;
+    const iconPlay  = `<svg width="14" height="14" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><polygon points="5,3 17,10 5,17" fill="#6eff29"/></svg>`;
+
+    let links = '';
+    if (email)    links += `<a href="mailto:${email}" style="color:#1a4a1d;text-decoration:none;font-size:13px;display:inline-flex;align-items:center;gap:4px;margin-right:16px;">${iconEmail} ${email}</a>`;
+    if (phone)    links += `<a href="tel:${phone.replace(/\s/g,'')}" style="color:#1a4a1d;text-decoration:none;font-size:13px;display:inline-flex;align-items:center;gap:4px;margin-right:16px;">${iconPhone} ${phone}</a>`;
+    if (linkedin) links += `<a href="${linkedin}" target="_blank" style="color:#1a4a1d;text-decoration:none;font-size:13px;display:inline-flex;align-items:center;gap:4px;margin-right:16px;">${iconLI} LinkedIn</a>`;
+    if (cal)      links += `<a href="${cal}" target="_blank" style="color:#1a4a1d;text-decoration:none;font-size:13px;display:inline-flex;align-items:center;gap:4px;margin-right:16px;">${iconCal} Book a call</a>`;
+
+    const html = `
+<table cellpadding="0" cellspacing="0" border="0" style="font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;font-size:14px;color:#1a1a1a;max-width:520px;">
+  <tr>
+    <td style="vertical-align:top;padding-right:20px;">
+      <div style="width:64px;height:64px;border-radius:50%;background:#0c2a0e;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#6eff29;text-align:center;line-height:64px;">${initials(name)}</div>
+    </td>
+    <td style="vertical-align:top;">
+      <div style="font-size:16px;font-weight:700;color:#0c2a0e;margin-bottom:2px;">${name}</div>
+      <div style="font-size:13px;color:#555;margin-bottom:12px;">${role} · VEED</div>
+      <hr style="border:none;border-top:1px solid rgba(0,0,0,0.1);margin-bottom:12px;">
+      <div style="margin-bottom:12px;">${links}</div>
+      <table cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td style="vertical-align:middle;padding-right:6px;">
+            <a href="https://www.veed.io" target="_blank" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+              <span style="display:inline-flex;width:28px;height:28px;background:#0c2a0e;border-radius:6px;align-items:center;justify-content:center;">${iconPlay}</span>
+              <span style="font-size:16px;font-weight:800;color:#0c2a0e;letter-spacing:-0.5px;">VEED</span>
+            </a>
+          </td>
+          <td style="vertical-align:middle;border-left:2px solid #6eff29;padding-left:10px;font-size:11px;color:#888;line-height:1.4;">
+            Create &amp; edit videos<br>with AI
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>`.trim();
+
+    navigator.clipboard.writeText(html).then(() => {
+      btn.classList.add('copied');
+      btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 20 20" fill="none"><path d="M4 10l5 5 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Copied!`;
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 20 20" fill="none"><rect x="7" y="7" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M13 7V5a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2" stroke="currentColor" stroke-width="1.8"/></svg> Copy Signature`;
+      }, 2500);
+    });
+  }
+</script>
+</body>
+</html>
