@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VEED Email Signature Generator</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: #ffffff; color: #121212;
+    display: flex; justify-content: center; min-height: 100vh;
+  }
+  .page { width: 100%; max-width: 640px; padding: 40px 24px; }
+  .hint { font-size: 13px; color: #666; margin-bottom: 12px; }
+
+  .sig-card {
+    background: #fff; box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+    padding: 32px; border-radius: 8px;
+  }
+
+  #signature { font-family: Arial, sans-serif; max-width: 540px; text-align: left; color: #121212; }
+  .sig-name-line { line-height: 1.3; }
+  .sig-name { font-weight: 700; font-size: 14px; color: #121212; }
+  .sig-pronouns { font-weight: 400; font-size: 13px; color: #666; margin-left: 6px; }
+  .sig-title { font-weight: 700; font-size: 13px; color: #121212; margin-top: 2px; }
+  .sig-links { font-size: 13px; color: #121212; margin-top: 10px; }
+  .sig-links a { color: #121212; text-decoration: underline; }
+  .sig-sep { color: #999; }
+  .sig-logo { margin-top: 14px; }
+  .sig-logo svg { height: 24px; display: block; }
+  .sig-banner { margin-top: 10px; }
+  .sig-banner img { width: 100%; max-width: 540px; height: auto; display: block; border-radius: 4px; cursor: pointer; }
+
+  [contenteditable="true"] { outline: none; border-radius: 3px; padding: 0 2px; transition: outline 0.1s; }
+  [contenteditable="true"]:hover { outline: 1.5px dashed #ccc; }
+  [contenteditable="true"]:focus { outline: 1.5px dashed #999; }
+
+  .editable-link { position: relative; display: inline; }
+  .edit-pencil { display: none; cursor: pointer; font-size: 11px; margin-left: 2px; user-select: none; vertical-align: super; }
+  .editable-link:hover .edit-pencil { display: inline; }
+
+  .popover {
+    position: absolute; z-index: 100; background: #fff; border: 1px solid #ddd;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15); border-radius: 6px; padding: 12px; display: none;
+  }
+  .popover.open { display: block; }
+  .popover label { display: block; font-size: 11px; color: #666; margin-bottom: 4px; font-weight: 600; }
+  .popover input { width: 260px; max-width: 70vw; border: 1px solid #ccc; border-radius: 4px; padding: 7px 9px; font-size: 13px; font-family: inherit; outline: none; }
+  .popover input:focus { border-color: #121212; }
+
+  .btn-row { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+  .btn { border-radius: 6px; padding: 12px 28px; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .btn-primary { background: #121212; color: #fff; border: none; }
+  .btn-primary:hover { background: #333; }
+  .btn-secondary { background: transparent; color: #121212; border: 1.5px solid #121212; }
+  .btn-secondary:hover { background: #f2f2f2; }
+
+  .disclaimer { font-size: 12px; color: #999; margin-top: 14px; }
+
+  #toast {
+    position: fixed; bottom: 32px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #121212; color: #fff; padding: 12px 22px; border-radius: 8px;
+    font-size: 14px; font-weight: 500; opacity: 0; pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s; z-index: 200;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="hint">&#9999;&#65039; Click any field to edit</div>
+
+  <div class="sig-card">
+    <div id="signature">
+      <div class="sig-name-line">
+        <span class="sig-name" contenteditable="true" id="f-name">Mari Mart&iacute;nez</span><span class="sig-pronouns" contenteditable="true" id="f-pronouns">(She/Her)</span>
+      </div>
+      <div class="sig-title" contenteditable="true" id="f-title">Creative Ops Manager</div>
+
+      <div class="sig-links">
+        <a href="mailto:mariana@veed.io" id="a-email"><span contenteditable="true" id="f-email">mariana@veed.io</span></a><span class="sig-sep">&nbsp;|&nbsp;</span><span class="editable-link"><a href="https://linkedin.com/in/yourprofile" id="a-linkedin"><span contenteditable="true" id="f-linkedin">Linkedin</span></a><span class="edit-pencil" data-target="linkedin" title="Edit link">&#9999;&#65039;</span></span><span class="sig-sep">&nbsp;|&nbsp;</span><span class="editable-link"><a href="https://veed.io" id="a-website"><span contenteditable="true" id="f-website">veed.io</span></a><span class="edit-pencil" data-target="website" title="Edit link">&#9999;&#65039;</span></span>
+      </div>
+
+      <div class="sig-logo" id="logo-wrap">
+        <svg id="veed-logo-svg" width="115" height="24" viewBox="0 0 115 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M32.6256 0.367111L23.8238 21.9556C23.3198 23.1911 22.118 23.9991 20.7829 23.9991H11.8878C10.5545 23.9991 9.35358 23.1929 8.84869 21.9582L0.0202494 0.368C-0.0517506 0.192 0.0771382 0 0.266472 0H9.17581C9.39803 0 9.59714 0.137778 9.67536 0.345778L16.3482 18.1413L22.9669 0.347556C23.0443 0.138667 23.2442 0 23.4665 0H32.3785C32.5678 0 32.6967 0.192 32.6256 0.367111ZM33.4389 0.266667V23.7333C33.4389 23.88 33.5589 24 33.7056 24H58.1687C58.3154 24 58.4354 23.88 58.4354 23.7333V17.8818C58.4354 17.7351 58.3154 17.6151 58.1687 17.6151H42.2496C42.1029 17.6151 41.9829 17.4951 41.9829 17.3484V15.4213C41.9829 15.2747 42.1029 15.1547 42.2496 15.1547H57.8069C57.9536 15.1547 58.0736 15.0347 58.0736 14.888V9.08178C58.0736 8.93511 57.9536 8.81511 57.8069 8.81511H42.2496C42.1029 8.81511 41.9829 8.69511 41.9829 8.54844V6.65156C41.9829 6.50489 42.1029 6.38489 42.2496 6.38489H58.1687C58.3154 6.38489 58.4354 6.26489 58.4354 6.11822V0.266667C58.4354 0.12 58.3154 0 58.1687 0H33.7056C33.5589 0 33.4389 0.12 33.4389 0.266667ZM59.5598 0.266667V23.7333C59.5598 23.88 59.6798 24 59.8265 24H84.2896C84.4362 24 84.5563 23.88 84.5563 23.7333V17.8818C84.5563 17.7351 84.4362 17.6151 84.2896 17.6151H68.3705C68.2238 17.6151 68.1038 17.4951 68.1038 17.3484V15.4213C68.1038 15.2747 68.2238 15.1547 68.3705 15.1547H83.9278C84.0745 15.1547 84.1945 15.0347 84.1945 14.888V9.08178C84.1945 8.93511 84.0745 8.81511 83.9278 8.81511H68.3705C68.2238 8.81511 68.1038 8.69511 68.1038 8.54844V6.65156C68.1038 6.50489 68.2238 6.38489 68.3705 6.38489H84.2896C84.4362 6.38489 84.5563 6.26489 84.5563 6.11822V0.266667C84.5563 0.12 84.4362 0 84.2896 0H59.8265C59.6798 0 59.5598 0.12 59.5598 0.266667ZM85.6816 23.7333C85.6816 23.88 85.8016 24 85.9482 24H102.708C106.376 24 109.335 23.0489 111.599 21.1324C113.863 19.2302 114.995 16.1813 114.995 11.9849C114.995 7.78844 113.863 4.73956 111.599 2.83733C109.335 0.950222 106.377 0 102.708 0H85.9482C85.8016 0 85.6816 0.12 85.6816 0.266667V23.7333ZM94.4914 17.5698C94.3447 17.5698 94.2247 17.4498 94.2247 17.3031V6.69689C94.2247 6.55022 94.3447 6.43022 94.4914 6.43022H100.746C102.678 6.43022 104.112 6.85333 105.048 7.69778C105.984 8.54311 106.451 9.97689 106.451 11.9849C106.451 13.9929 105.984 15.4569 105.048 16.3022C104.112 17.1476 102.678 17.5698 100.746 17.5698H94.4914Z" fill="#121212"/></svg>
+      </div>
+
+      <div class="sig-banner">
+        <img id="banner-img" alt="VEED" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAhwAAABQCAIAAADdmTsVAAAFiElEQVR42u3dUW7jOAwAUJ6h/znAXG7v/7c7wGCLYNo6jkVJlPwM/wqSX2nSdBI1Ho/Hx4xjoXkRIUKECNHJI/gKQUSIECHKmjf4CkFEiBAhyjqCrxBEhAgRoqx5g68QRIQIEaIsouArBBEhQoQo6wi+QhARIkSIyhUVvogQIUKEKPgKQUSIECHKWmrwFYKIECFClHUEXyGICBEiRFlDgq8QRIQIEaKseYOvEESECBGirHmDrxBEhAgRoqzZg68QRIQIEaKseYOvEESECBGirHmDrxBEhAgRoqwj+ApBRIgQIapbVPgiQoQI0W2Jgq8QRIQIEaKspQZfIYgIESJEWUfwFYKIECFClDUk+ApBRIgQIcqaN/gKQUSIECHKmjf4CkFEiBAhylpq8BWCiBAhQpQ1b/AVgogQIUKUNW9U8P3n319C0F2KCBGiDYiiwnX+LiqNdUUIIkKECFEFohJb3/8pKl9LixB0lyJChGgtoqjg+1xUDroWIeguRYQIUfGlRgXfr0XlzNswIYgIESJE1eYtsfX9t0Ul94MWIYgIESJEA4iiwnUeFJUBpUUIIkKECFHWUktsff+yqLxbV4QgIkSIEE2ZNyr4nikqLS2LEESECBGiMUuNCtd5vqikvA0TgogQIULUad4SW9+/W1Q+64oQdJciQoSo1LxRwfdCUfm2ZRGC7lJEiBDNXWpUuM7LReX4bZgQdJciQoRo8Lwltr5vLCr9vnYsBBEhQoToYlGZ6FuwnAhBRIgQIZrcqbRsfd9SToSguxQRIkRF5i209f3E7kQIIkKECFHKkKhwndXedwlBRIgQIbo2b1Tw7VdOhCAiRIgQjTyigu+w7kQIIkKECFHXIVHhOme97xKCiBAhQpQ7b/Wt74WguxQRIkQLzRsVfNO7EyGICBEiRFOWGhWus+A3hoUgIkSIEF0sKqW2vheC7lJEiBCtO29U8L3cnQhBRIgQISq11KhwnRO/MSwEESFChKh6UeGLCBEiRPckCr5CEBEiRIhKdCp8ESFChAhRWlHhiwgRIkSIXhcVvheGjNlE+cxSH/8f04nG/yO1n5baw+Qa0bPJ3IAfYHKS6CBOBhM9no65uej8vVMtbZbY+n6Px41VEuhIokUTaNel7pFAc5daJ4H+BDLrhxYrbs0+aOv7O7Q+jQk0cam7JtCWpbY8fi6UQN8akvhIvlACPR7Sr0258EOLlIfU8blo6DYte7c+dXbpH5xAD4Z07d4WSqDPQ0Z2tHdLoO1LHfbu6+UUX01WSZsltr7fo/XZMoE2LrV4Ap1CtFYCHUNUKoG+e+90WurLOLnL1vd3/oS/zvZlqyfQTs/OOyXQrJZr4wR6uVNvfCDLIhrw7z86/TX7vv66VeuzfQK9MKTOPzIYk0DPDOnRqSyUQL8dMqB7O/8RY26Xf5lofEe71db3e5SlWQn022+qDHj9tVACnfU90YUS6NwbrU4CPYiTwUSfJss9mseH11x9Euj0l8L1E+jgX0ismEB7/7BmgwSa/nusk/dOb6Kf4qR+uo5+CeVurc82CTRxqbsm0JaltjyVL5RA3xqS2Kk0Eo384c7xkH7d2y22vt+j9emdQM8Pye1UFkqgB0O6dm8LJdDnISM72lUS6MRvTv416bBXgum5KLbP9cN8B78XvlsCbVxq8QQ6K4stlECH/e3+MpmViy7cO0XS5rZb349f6nIJdADR6gm0x1I3S6ApS62TQF/GyTCi9nxyl63vN259shJo+1K3T6AtXwCbHkVjEuhCG4/OSqALbTy61qN5bJ/rlUNEiBAhGrbU4CsEESFChChr3uArBBEhQoQo6wi+QhARIkSIsuaNz4+DnE6n0+lsPBUVp9PpdOYVFa2l7hsRIkSI1vhMhS8iRIgQ3YroP4iW4X608gR2AAAAAElFTkSuQmCC">
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" id="btn-html">Copy HTML</button>
+    <button class="btn btn-secondary" id="btn-text">Copy plain text</button>
+  </div>
+  <p class="disclaimer">Paste this in your email client's HTML signature settings</p>
+</div>
+
+<!-- popovers -->
+<div class="popover" id="pop-linkedin">
+  <label>LinkedIn URL</label>
+  <input type="url" id="pop-linkedin-input" placeholder="https://linkedin.com/in/...">
+</div>
+<div class="popover" id="pop-website">
+  <label>Website URL</label>
+  <input type="url" id="pop-website-input" placeholder="https://veed.io">
+</div>
+<div class="popover" id="pop-banner">
+  <label>Paste banner image URL</label>
+  <input type="url" id="pop-banner-input" placeholder="https://.../banner.png">
+</div>
+
+<div id="toast">Copied to clipboard &#10003;</div>
+
+<script>
+  var $ = function(id){ return document.getElementById(id); };
+
+  // ---- inline editing wiring ----
+  // Email: keep mailto href in sync with typed text
+  $('f-email').addEventListener('input', function(){
+    $('a-email').setAttribute('href', 'mailto:' + $('f-email').textContent.trim());
+  });
+
+  // Prevent Enter from inserting newlines in single-line fields
+  ['f-name','f-pronouns','f-title','f-email','f-linkedin','f-website'].forEach(function(id){
+    $(id).addEventListener('keydown', function(e){
+      if (e.key === 'Enter') { e.preventDefault(); this.blur(); }
+    });
+  });
+
+  // ---- href-edit popovers for LinkedIn / Website ----
+  function openPopover(pop, anchorEl){
+    closeAllPopovers();
+    var r = anchorEl.getBoundingClientRect();
+    pop.style.left = (window.scrollX + r.left) + 'px';
+    pop.style.top  = (window.scrollY + r.bottom + 6) + 'px';
+    pop.classList.add('open');
+    var inp = pop.querySelector('input');
+    inp.focus();
+  }
+  function closeAllPopovers(){
+    ['pop-linkedin','pop-website','pop-banner'].forEach(function(id){ $(id).classList.remove('open'); });
+  }
+
+  document.querySelectorAll('.edit-pencil').forEach(function(p){
+    p.addEventListener('click', function(e){
+      e.stopPropagation();
+      var t = p.getAttribute('data-target'); // linkedin | website
+      var pop = $('pop-' + t);
+      $('pop-' + t + '-input').value = $('a-' + t).getAttribute('href');
+      openPopover(pop, p);
+    });
+  });
+  function bindHrefPopover(t){
+    var inp = $('pop-' + t + '-input');
+    function apply(){ var v = inp.value.trim(); if (v) $('a-' + t).setAttribute('href', v); }
+    inp.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ apply(); closeAllPopovers(); } });
+    inp.addEventListener('blur', apply);
+  }
+  bindHrefPopover('linkedin');
+  bindHrefPopover('website');
+
+  // ---- banner URL popover ----
+  $('banner-img').addEventListener('click', function(e){
+    e.stopPropagation();
+    var pop = $('pop-banner');
+    $('pop-banner-input').value = '';
+    openPopover(pop, $('banner-img'));
+  });
+  (function(){
+    var inp = $('pop-banner-input');
+    function apply(){ var v = inp.value.trim(); if (v) $('banner-img').setAttribute('src', v); }
+    inp.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ apply(); closeAllPopovers(); } });
+    inp.addEventListener('blur', apply);
+  })();
+
+  // click away closes popovers
+  document.addEventListener('click', function(e){
+    if (!e.target.closest('.popover') && !e.target.closest('.edit-pencil') && e.target.id !== 'banner-img') {
+      closeAllPopovers();
+    }
+  });
+
+  // ---- toast ----
+  var toastTimer;
+  function showToast(msg){
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2000);
+  }
+
+  // ---- read current state from DOM ----
+  function state(){
+    return {
+      name: $('f-name').textContent.trim(),
+      pronouns: $('f-pronouns').textContent.trim(),
+      title: $('f-title').textContent.trim(),
+      email: $('f-email').textContent.trim(),
+      linkedinText: $('f-linkedin').textContent.trim(),
+      linkedinHref: $('a-linkedin').getAttribute('href'),
+      websiteText: $('f-website').textContent.trim(),
+      websiteHref: $('a-website').getAttribute('href'),
+      banner: $('banner-img').getAttribute('src')
+    };
+  }
+
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // VEED logo as base64 data URI, generated from the inline SVG (no transcription)
+  function logoDataUri(){
+    var svg = $('veed-logo-svg').outerHTML;
+    return 'data:image/svg+xml;base64,' + btoa(svg);
+  }
+
+  // ---- email-client-safe HTML (table layout, inline styles only) ----
+  function buildHtml(){
+    var s = state();
+    var pron = s.pronouns ? ' <span style="font-weight:400;font-size:13px;color:#666;">' + esc(s.pronouns) + '</span>' : '';
+    var sep = '<span style="color:#999;">&nbsp;|&nbsp;</span>';
+    var links =
+      '<a href="mailto:' + esc(s.email) + '" style="color:#121212;text-decoration:underline;">' + esc(s.email) + '</a>'
+      + sep +
+      '<a href="' + esc(s.linkedinHref) + '" style="color:#121212;text-decoration:underline;">' + esc(s.linkedinText) + '</a>'
+      + sep +
+      '<a href="' + esc(s.websiteHref) + '" style="color:#121212;text-decoration:underline;">' + esc(s.websiteText) + '</a>';
+
+    return '' +
+'<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="font-family:Arial,sans-serif;color:#121212;max-width:540px;">\n' +
+'  <tr><td style="padding:0;">\n' +
+'    <div style="font-family:Arial,sans-serif;line-height:1.3;">' +
+       '<span style="font-weight:700;font-size:14px;color:#121212;">' + esc(s.name) + '</span>' + pron + '</div>\n' +
+'    <div style="font-family:Arial,sans-serif;font-weight:700;font-size:13px;color:#121212;padding-top:2px;">' + esc(s.title) + '</div>\n' +
+'    <div style="font-family:Arial,sans-serif;font-size:13px;color:#121212;padding-top:10px;">' + links + '</div>\n' +
+'    <div style="padding-top:14px;"><img src="' + logoDataUri() + '" alt="VEED" width="115" height="24" style="display:block;border:0;"></div>\n' +
+'    <div style="padding-top:10px;"><img src="' + esc(s.banner) + '" alt="VEED" width="540" style="display:block;border:0;max-width:540px;width:100%;height:auto;border-radius:4px;"></div>\n' +
+'  </td></tr>\n' +
+'</table>';
+  }
+
+  function buildText(){
+    var s = state();
+    var pron = s.pronouns ? ' ' + s.pronouns : '';
+    return s.name + pron + '\n' +
+           s.title + '\n\n' +
+           s.email + ' | ' + s.linkedinText + ' (' + s.linkedinHref + ') | ' + s.websiteText + ' (' + s.websiteHref + ')\n\n' +
+           'VEED — ' + s.websiteHref;
+  }
+
+  function copyText(str, msg){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(str).then(function(){ showToast(msg); }, function(){ fallbackCopy(str, msg); });
+    } else {
+      fallbackCopy(str, msg);
+    }
+  }
+  function fallbackCopy(str, msg){
+    var ta = document.createElement('textarea');
+    ta.value = str; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); showToast(msg); } catch(e){ showToast('Copy failed'); }
+    document.body.removeChild(ta);
+  }
+
+  $('btn-html').addEventListener('click', function(){ copyText(buildHtml(), 'Copied to clipboard ✓'); });
+  $('btn-text').addEventListener('click', function(){ copyText(buildText(), 'Copied to clipboard ✓'); });
+</script>
+</body>
+</html>
